@@ -1,4 +1,3 @@
-require('dotenv').config();
 const { Client, GatewayIntentBits, ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle, EmbedBuilder, AttachmentBuilder, ChannelType } = require('discord.js');
 const Canvas = require('canvas');
 const sqlite3 = require('sqlite3').verbose();
