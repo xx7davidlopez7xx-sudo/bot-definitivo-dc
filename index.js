@@ -87,7 +87,7 @@ function obtenerUsuario(userId, callback) {
     });
 }
 
-// Función para obtener el ID de Roblox a partir del nombre de usuario (con reintentos)
+// Función para obtener el ID de Roblox a partir del nombre de usuario (con reintentos y fix de headers)
 async function obtenerRobloxUserId(username) {
     for (let intento = 1; intento <= 3; intento++) {
         try {
@@ -95,8 +95,12 @@ async function obtenerRobloxUserId(username) {
                 usernames: [username],
                 excludeBannedUsers: true
             }, {
-                headers: { 'Content-Type': 'application/json' },
-                timeout: 5000
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36'
+                },
+                timeout: 10000
             });
             if (response.data && response.data.data && response.data.data.length > 0) {
                 return response.data.data[0].id;
@@ -104,29 +108,31 @@ async function obtenerRobloxUserId(username) {
             break; 
         } catch (e) {
             console.error(`Intento ${intento} fallido al buscar el ID de usuario en Roblox:`, e.message);
-            if (intento < 3) {
-                await new Promise(resolve => setTimeout(resolve, 1500));
-            }
+            if (intento < 3) await new Promise(resolve => setTimeout(resolve, 2000));
         }
     }
     return null;
 }
 
-// Función optimizada para obtener el thumbnail/headshot actual de Roblox con reintentos
+// Función optimizada para obtener el thumbnail/headshot actual de Roblox con reintentos y fix de headers
 async function obtenerAvatarRoblox(robloxUserId) {
     const url = `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${robloxUserId}&size=420x420&format=Png&isCircular=false`;
-    
     for (let intento = 1; intento <= 3; intento++) {
         try {
-            const response = await axios.get(url, { timeout: 6000 });
+            const response = await axios.get(url, { 
+                headers: {
+                    'Accept': 'application/json',
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36'
+                },
+                timeout: 10000 
+            });
             if (response.data && response.data.data && response.data.data.length > 0) {
                 return response.data.data[0].imageUrl;
             }
+            break;
         } catch (e) {
             console.error(`Intento ${intento} fallido al consultar el thumbnail de Roblox:`, e.message);
-            if (intento < 3) {
-                await new Promise(resolve => setTimeout(resolve, 1500));
-            }
+            if (intento < 3) await new Promise(resolve => setTimeout(resolve, 2000));
         }
     }
     return null;
